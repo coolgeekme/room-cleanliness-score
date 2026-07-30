@@ -9,6 +9,7 @@ interface UploadCardProps {
   description: string
   blob: Blob | null
   saved?: boolean
+  useGenericFilePicker?: boolean
   onSelect: (blob: Blob) => void
   onClear: () => void
 }
@@ -27,7 +28,7 @@ function useObjectUrl(blob: Blob | null) {
   return url
 }
 
-function UploadCard({ eyebrow, title, description, blob, saved, onSelect, onClear }: UploadCardProps) {
+function UploadCard({ eyebrow, title, description, blob, saved, useGenericFilePicker, onSelect, onClear }: UploadCardProps) {
   const input = useRef<HTMLInputElement>(null)
   const preview = useObjectUrl(blob)
   const [dragging, setDragging] = useState(false)
@@ -69,7 +70,7 @@ function UploadCard({ eyebrow, title, description, blob, saved, onSelect, onClea
         ref={input}
         className="file-input"
         type="file"
-        accept="image/*"
+        accept={useGenericFilePicker ? undefined : 'image/*'}
         onChange={event => choose(event.target.files)}
       />
     </section>
@@ -172,6 +173,7 @@ function App() {
           description="Use a photo that represents the room at its best. We'll remember it only on this device."
           blob={baseline}
           saved={baselineSaved}
+          useGenericFilePicker
           onSelect={blob => void selectBaseline(blob)}
           onClear={() => void removeBaseline()}
         />

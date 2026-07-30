@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest'
 import App from './App'
 
 describe('mobile image selection', () => {
-  it('lets both photo inputs open the device image picker instead of forcing the camera', () => {
+  it('uses a generic file picker for the saved baseline instead of a camera-oriented image picker', () => {
     const html = renderToStaticMarkup(<App />)
+    const inputs = html.match(/<input[^>]+type="file"[^>]*\/>/g) ?? []
 
-    expect(html.match(/type="file"/g)).toHaveLength(2)
-    expect(html).not.toContain('capture=')
+    expect(inputs).toHaveLength(2)
+    expect(inputs[0]).not.toContain('accept=')
+    expect(inputs[0]).not.toContain('capture=')
   })
 })
