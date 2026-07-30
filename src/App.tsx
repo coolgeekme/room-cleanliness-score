@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Camera, Check, ChevronRight, ImagePlus, Lock, RefreshCw, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { analyzeRoom, type AnalysisResult } from './analyze'
+import { CameraGuide } from './CameraGuide'
 import { clearBaseline, loadBaseline, saveBaseline } from './storage'
 
 interface UploadCardProps {
@@ -12,6 +13,7 @@ interface UploadCardProps {
   useGenericFilePicker?: boolean
   onSelect: (blob: Blob) => void
   onClear: () => void
+  guideAction?: { label: string; onClick: () => void }
 }
 
 function useObjectUrl(blob: Blob | null) {
@@ -28,7 +30,7 @@ function useObjectUrl(blob: Blob | null) {
   return url
 }
 
-function UploadCard({ eyebrow, title, description, blob, saved, useGenericFilePicker, onSelect, onClear }: UploadCardProps) {
+function UploadCard({ eyebrow, title, description, blob, saved, useGenericFilePicker, guideAction, onSelect, onClear }: UploadCardProps) {
   const input = useRef<HTMLInputElement>(null)
   const preview = useObjectUrl(blob)
   const [dragging, setDragging] = useState(false)
@@ -66,6 +68,11 @@ function UploadCard({ eyebrow, title, description, blob, saved, useGenericFilePi
           <span>JPG, PNG, HEIC, or WebP</span>
         </button>
       )}
+      {guideAction && (
+        <button className="camera-guide-launch" onClick={guideAction.onClick}>
+          <Camera size={15} /> {guideAction.label}
+        </button>
+      )}
       <input
         ref={input}
         className="file-input"
@@ -91,6 +98,8 @@ function App() {
   const [result, setResult] = useState<AnalysisResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [guideOpen, setGuideOpen] = useState(false)
+  const baselineUrl = useObjectUrl(baseline)
 
   useEffect(() => {
     void loadBaseline().then(saved => {
@@ -184,8 +193,22 @@ function App() {
           blob={current}
           onSelect={blob => { setCurrent(blob); setResult(null); setError(null) }}
           onClear={resetCurrent}
+          guideAction={baselineUrl ? { label: 'Line up with baseline', onClick: () => setGuideOpen(true) } : undefined}
         />
       </div>
+
+      {guideOpen && baselineUrl && (
+        <CameraGuide
+          baselineUrl={baselineUrl}
+          onClose={() => setGuideOpen(false)}
+          onCapture={blob => {
+            setCurrent(blob)
+            setResult(null)
+            setError(null)
+            setGuideOpen(false)
+          }}
+        />
+      )}
 
       <div className="compare-row">
         <button className="compare-button" disabled={!baseline || !current || loading} onClick={() => void compare()}>

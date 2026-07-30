@@ -1,0 +1,106 @@
+
+/* Camera line-up guide: full-screen live feed with a translucent baseline
+   ghost overlaid on top, so users can align the shot before capturing
+   instead of guessing and relying on after-the-fact alignment. */
+.camera-guide-launch {
+  margin-top: 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(21, 138, 91, .08);
+  color: var(--green);
+  padding: 11px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background .15s;
+}
+.camera-guide-launch:hover { background: rgba(21, 138, 91, .14); }
+
+.camera-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+}
+.camera-guide-stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: #000;
+}
+.camera-guide-video, .camera-guide-ghost {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.camera-guide-video { background: #111; }
+.camera-guide-ghost { pointer-events: none; user-select: none; }
+.camera-guide-loading, .camera-guide-error {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-size: 14px;
+  text-align: center;
+  width: min(320px, 80%);
+  background: rgba(0, 0, 0, .55);
+  padding: 16px 20px;
+  border-radius: 12px;
+}
+.camera-guide-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: rgba(10, 10, 10, .92);
+}
+.camera-guide-opacity {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, .75);
+}
+.camera-guide-opacity input[type="range"] { flex: 1; accent-color: var(--green); }
+.camera-guide-shutter {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 3px solid white;
+  background: rgba(255, 255, 255, .12);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.camera-guide-shutter:disabled { opacity: .4; cursor: not-allowed; }
+.camera-guide-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, .12);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  .camera-guide-controls { gap: 12px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .camera-guide-shutter { width: 56px; height: 56px; }
+}

@@ -12,3 +12,15 @@ describe('mobile image selection', () => {
     expect(inputs[0]).not.toContain('capture=')
   })
 })
+
+describe('camera guide entry point', () => {
+  it('does not offer the live line-up guide before a baseline has loaded', () => {
+    // On first render (before the async IndexedDB baseline lookup resolves),
+    // there is nothing to ghost-overlay yet, so the guide button must not
+    // appear — it would open onto an empty/undefined baseline image.
+    const html = renderToStaticMarkup(<App />)
+
+    expect(html).not.toContain('camera-guide-launch')
+  })
+})
+
