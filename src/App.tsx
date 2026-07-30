@@ -70,7 +70,6 @@ function UploadCard({ eyebrow, title, description, blob, saved, onSelect, onClea
         className="file-input"
         type="file"
         accept="image/*"
-        capture="environment"
         onChange={event => choose(event.target.files)}
       />
     </section>
