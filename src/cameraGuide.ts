@@ -13,3 +13,49 @@ export function clampOverlayOpacity(value: number): number {
   if (!Number.isFinite(value)) return DEFAULT_OVERLAY_OPACITY
   return Math.min(MAX_OVERLAY_OPACITY, Math.max(MIN_OVERLAY_OPACITY, value))
 }
+
+export const MIN_GHOST_SCALE = 0.4
+export const MAX_GHOST_SCALE = 2.5
+export const DEFAULT_GHOST_SCALE = 1
+
+/**
+ * Clamps the manual ghost-fit scale. Different lenses (ultra-wide vs. main
+ * vs. telephoto) frame the same room very differently, so the baseline ghost
+ * needs to be resizable to actually match the live feed's field of view —
+ * a fixed 1:1 overlay only lines up if both shots used the identical lens.
+ * The range covers roughly a 0.5x ultra-wide baseline being fit inside a 2x
+ * zoomed-in live view, and vice versa, without letting the ghost shrink to
+ * an unusable dot or balloon past any reasonable framing difference.
+ */
+export function clampGhostScale(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_GHOST_SCALE
+  return Math.min(MAX_GHOST_SCALE, Math.max(MIN_GHOST_SCALE, value))
+}
+
+/**
+ * Clamps a ghost pan offset (in pixels, either axis) to +-limit so a drag
+ * gesture can't push the reference image fully outside the camera stage,
+ * where the user would lose track of it entirely. Non-finite input recenters
+ * to zero rather than propagating NaN into a CSS transform.
+ */
+export function clampGhostOffset(value: number, limit: number): number {
+  if (!Number.isFinite(value)) return 0
+  return Math.min(limit, Math.max(-limit, value))
+}
+
+/**
+ * Maps a MediaDeviceInfo label to a short zoom-factor badge. iOS/Safari
+ * exposes each physical rear lens as a separate camera device with a
+ * descriptive label (e.g. "Back Ultra Wide Camera"), which is the only
+ * reliable signal available from getUserMedia for which lens is selected —
+ * there is no standard "focal length" or "zoom" capability exposed by the
+ * WebRTC device API. Falls back to a generic label for desktop webcams and
+ * unrecognized devices rather than guessing.
+ */
+export function labelForCameraDevice(deviceLabel: string): string {
+  const label = deviceLabel.toLowerCase()
+  if (label.includes('ultra wide')) return '0.5×'
+  if (label.includes('telephoto')) return '3×'
+  if (label.includes('back') || label.includes('rear') || label.includes('wide')) return '1×'
+  return 'Camera'
+}

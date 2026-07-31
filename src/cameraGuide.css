@@ -34,6 +34,7 @@
   flex: 1;
   overflow: hidden;
   background: #000;
+  touch-action: none;
 }
 .camera-guide-video, .camera-guide-ghost {
   position: absolute;
@@ -43,7 +44,35 @@
   object-fit: cover;
 }
 .camera-guide-video { background: #111; }
-.camera-guide-ghost { pointer-events: none; user-select: none; }
+.camera-guide-ghost {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  /* Positioned/transformed via inline style (translate + scale) so users can
+     drag-to-pan and pinch-to-resize the ghost to match a different lens
+     field of view than the live camera. Anchored at the stage center. */
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform;
+}
+.camera-guide-hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, .85);
+  font-size: 12px;
+  background: rgba(0, 0, 0, .5);
+  padding: 7px 12px;
+  border-radius: 999px;
+  pointer-events: none;
+}
 .camera-guide-loading, .camera-guide-error {
   position: absolute;
   top: 50%;
@@ -63,6 +92,41 @@
   gap: 16px;
   padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
   background: rgba(10, 10, 10, .92);
+}
+.camera-guide-lenses {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(10, 10, 10, .92);
+  border-top: 1px solid rgba(255, 255, 255, .08);
+}
+.camera-guide-lens {
+  border: 1px solid rgba(255, 255, 255, .25);
+  background: transparent;
+  color: rgba(255, 255, 255, .8);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.camera-guide-lens.active {
+  background: white;
+  color: #111;
+  border-color: white;
+}
+.camera-guide-reset {
+  border: 1px solid rgba(255, 255, 255, .3);
+  background: transparent;
+  color: rgba(255, 255, 255, .85);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .camera-guide-opacity {
   flex: 1;
