@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, Maximize2, SlidersHorizontal, X } from 'lucide-react'
-import { clampGhostOffset, clampGhostScale, clampOverlayOpacity, DEFAULT_GHOST_SCALE, DEFAULT_OVERLAY_OPACITY, labelForCameraDevice } from './cameraGuide'
+import { clampGhostOffset, clampGhostScale, clampOverlayOpacity, DEFAULT_GHOST_SCALE, DEFAULT_OVERLAY_OPACITY, filterRearLensDevices, labelForCameraDevice } from './cameraGuide'
 
 interface CameraGuideProps {
   baselineUrl: string
@@ -69,12 +69,16 @@ export function CameraGuide({ baselineUrl, onCapture, onClose }: CameraGuideProp
       // Enumerate available rear lenses once we have camera permission —
       // device labels are blank until getUserMedia has been granted at
       // least once, so this has to happen after the first successful call.
+      // Only devices whose label confirms a rear-facing lens are offered:
+      // a naive "does the label mention wide/tele" match previously let the
+      // front camera slip in as a lens option on some devices.
       const devices = await navigator.mediaDevices.enumerateDevices()
       const videoInputs = devices
         .filter(device => device.kind === 'videoinput')
         .map(device => ({ deviceId: device.deviceId, label: device.label }))
-      if (videoInputs.length > 1) {
-        setLenses(videoInputs.map(device => ({
+      const rearLenses = filterRearLensDevices(videoInputs)
+      if (rearLenses.length > 1) {
+        setLenses(rearLenses.map(device => ({
           deviceId: device.deviceId,
           label: labelForCameraDevice(device.label),
         })))

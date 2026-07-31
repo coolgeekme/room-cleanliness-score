@@ -59,3 +59,31 @@ export function labelForCameraDevice(deviceLabel: string): string {
   if (label.includes('back') || label.includes('rear') || label.includes('wide')) return '1×'
   return 'Camera'
 }
+
+const FRONT_LENS_KEYWORDS = ['front', 'facing front', 'facetime', 'truedepth', 'selfie', 'user']
+const REAR_LENS_KEYWORDS = ['back', 'rear', 'facing back', 'facing environment', 'environment']
+
+/**
+ * Confirms a MediaDeviceInfo label actually names a rear-facing camera,
+ * rather than merely mentioning a lens-type word like "wide". This exists
+ * because labelForCameraDevice previously matched any device whose label
+ * contained "wide" (or similar) regardless of front/back placement — on
+ * some devices the front camera's label includes wording that overlaps with
+ * rear-lens naming, which let the "0.5×" button switch to the front camera.
+ * Ambiguous or missing labels are rejected (not guessed at): showing no lens
+ * button is far less harmful than silently handing the user their own face.
+ */
+export function isRearLensLabel(deviceLabel: string): boolean {
+  const label = deviceLabel.toLowerCase()
+  if (FRONT_LENS_KEYWORDS.some(keyword => label.includes(keyword))) return false
+  return REAR_LENS_KEYWORDS.some(keyword => label.includes(keyword))
+}
+
+/**
+ * Filters a list of camera devices down to only those confirmed rear-facing
+ * by their label. Used to build the lens-picker row so it can never offer
+ * the front/selfie camera as a "lens" option.
+ */
+export function filterRearLensDevices<T extends { label: string }>(devices: T[]): T[] {
+  return devices.filter(device => isRearLensLabel(device.label))
+}
